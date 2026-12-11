@@ -1,0 +1,18 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-gold: #D4AF62;
+  --color-gold-light: #F2D99B;
+  --color-casino: #0B0B0D;
+  --color-casino-surface: #151518;
+
+  --font-title: "Cormorant Garamond", serif;
+  --font-body: "Inter", sans-serif;
+}
+
+body {
+  background-color: #0B0B0D;
+  color: #F7F3E9;
+  font-family: "Inter", sans-serif;
+}
