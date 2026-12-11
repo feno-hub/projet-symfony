@@ -1,149 +1,163 @@
 
 <script setup>
-const offers = [
+import { RouterLink } from 'vue-router'
+
+const promotions = [
   {
     id: 1,
-    label: 'OFFRE DÉCOUVERTE',
-    title: 'Bienvenue dans',
-    highlight: 'ROYAL CASINO',
-    credits: '1 000',
-    description: 'Découvrez notre univers premium grâce à vos crédits virtuels de démonstration.',
-    icon: '♛'
+    label: 'BIENVENUE',
+    title: 'Bonus de bienvenue',
+    value: '1 000',
+    unit: 'CRÉDITS VIRTUELS',
+    description: 'Découvrez Royal Casino avec un premier solde de crédits virtuels.',
+    icon: '👑',
+    style: 'from-[#D6AD60]/20 via-[#8A642D]/10 to-transparent',
   },
   {
     id: 2,
     label: 'EXPÉRIENCE VIP',
-    title: 'Pack découverte',
-    credits: '500',
-    icon: '✦',
-    description: 'Explorez nos jeux en mode simulation.'
+    title: 'Programme Royal VIP',
+    value: 'VIP',
+    unit: 'AVANTAGES EXCLUSIFS',
+    description: 'Découvrez des privilèges, des récompenses et des avantages virtuels.',
+    icon: '💎',
+    style: 'from-purple-500/20 via-purple-900/10 to-transparent',
   },
   {
     id: 3,
-    label: 'BONUS DÉMO',
-    title: 'Récompense virtuelle',
-    credits: '250',
-    icon: '◇',
-    description: 'Découvrez davantage de fonctionnalités.'
-  }
+    label: 'RÉCOMPENSE',
+    title: 'Récompenses Royal',
+    value: '250',
+    unit: 'CRÉDITS VIRTUELS',
+    description: 'Participez aux futures animations et découvrez nos récompenses.',
+    icon: '🎁',
+    style: 'from-emerald-500/20 via-emerald-900/10 to-transparent',
+  },
 ]
 </script>
 
 <template>
-  <section id="promotions" class="relative overflow-hidden bg-[#0D0B08] px-6 py-28">
-
-    <div class="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#D4AF62]/10 blur-[130px]"></div>
-    <div class="absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-amber-700/10 blur-[130px]"></div>
+  <section
+    id="promotions"
+    class="relative overflow-hidden bg-[#101012] px-5 py-24 md:px-10 lg:px-20"
+  >
+    <!-- Décoration -->
+    <div class="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-amber-500/10 blur-[130px]"></div>
+    <div class="pointer-events-none absolute -right-40 bottom-0 h-80 w-80 rounded-full bg-purple-500/5 blur-[130px]"></div>
 
     <div class="relative mx-auto max-w-7xl">
 
-      <!-- Titre -->
-      <div class="mb-14">
-        <p class="text-xs font-bold uppercase tracking-[0.4em] text-[#D4AF62]">
-          Des privilèges exclusifs
-        </p>
+      <!-- En-tête -->
+      <div class="mb-14 text-center">
+        <span class="text-xs font-bold uppercase tracking-[0.4em] text-[#D6AD60]">
+          Privilèges & récompenses
+        </span>
 
-        <div class="mt-4 flex flex-wrap items-end justify-between gap-5">
-          <h2 class="text-4xl font-bold text-white md:text-5xl">
-            L'univers des
-            <span class="text-[#D4AF62]">offres Royal</span>
-          </h2>
-
-          <span class="text-xs tracking-widest text-gray-500">
-            AVANTAGES 100 % VIRTUELS
+        <h2 class="mt-4 text-3xl font-black text-white md:text-5xl">
+          Entrez dans l'univers
+          <span class="bg-gradient-to-r from-[#F8E5A7] via-[#D6AD60] to-[#9D6B25] bg-clip-text text-transparent">
+            Royal
           </span>
-        </div>
+        </h2>
+
+        <p class="mx-auto mt-5 max-w-2xl text-sm leading-7 text-gray-400 md:text-base">
+          Découvrez les avantages et les expériences virtuelles
+          imaginés pour les membres de Royal Casino.
+        </p>
       </div>
 
-      <!-- Grande composition promotionnelle -->
-      <div class="grid gap-6 lg:grid-cols-5">
+      <!-- Cartes promotions -->
+      <div class="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
 
-        <!-- Offre principale -->
-        <article class="group relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-3xl border border-[#D4AF62]/50 bg-gradient-to-br from-[#44300F] via-[#201808] to-[#090806] p-8 md:p-12 lg:col-span-3">
+        <article
+          v-for="promotion in promotions"
+          :key="promotion.id"
+          class="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#171719] transition duration-500 hover:-translate-y-2 hover:border-[#D6AD60]/50"
+        >
+          <div
+            class="absolute inset-0 bg-gradient-to-br opacity-80"
+            :class="promotion.style"
+          ></div>
 
-          <div class="absolute -right-16 top-10 text-[260px] leading-none text-[#D4AF62]/10 transition duration-700 group-hover:rotate-12">
-            ♛
-          </div>
+          <div class="relative p-8">
 
-          <div class="relative z-10">
-            <span class="inline-flex rounded-full border border-[#E7C779]/50 bg-black/30 px-4 py-2 text-[10px] font-bold tracking-[0.25em] text-[#F2D99B]">
-              {{ offers[0].label }}
-            </span>
-
-            <h3 class="mt-10 text-3xl font-semibold leading-tight text-white md:text-5xl">
-              {{ offers[0].title }}
-              <span class="block text-[#E6BF69]">
-                {{ offers[0].highlight }}
+            <div class="flex items-center justify-between">
+              <span class="rounded-full border border-[#D6AD60]/30 bg-black/30 px-4 py-2 text-[9px] font-bold tracking-[0.2em] text-[#E8C77E]">
+                {{ promotion.label }}
               </span>
+
+              <span class="text-3xl transition duration-500 group-hover:scale-125">
+                {{ promotion.icon }}
+              </span>
+            </div>
+
+            <h3 class="mt-10 text-2xl font-bold text-white">
+              {{ promotion.title }}
             </h3>
 
-            <p class="mt-5 max-w-md text-sm leading-7 text-gray-300">
-              {{ offers[0].description }}
+            <div class="mt-6">
+              <span class="bg-gradient-to-r from-[#F8E5A7] to-[#B98535] bg-clip-text text-5xl font-black text-transparent">
+                {{ promotion.value }}
+              </span>
+
+              <p class="mt-2 text-[10px] font-bold tracking-[0.25em] text-[#D6AD60]">
+                {{ promotion.unit }}
+              </p>
+            </div>
+
+            <p class="mt-6 min-h-[72px] text-sm leading-7 text-gray-400">
+              {{ promotion.description }}
+            </p>
+
+            <div class="mt-8 border-t border-white/10 pt-5">
+              <RouterLink
+                :to="{ name: 'register' }"
+                class="flex items-center justify-between text-sm font-bold text-[#E8C77E] transition hover:text-white"
+              >
+                Découvrir
+                <span class="text-xl transition group-hover:translate-x-2">→</span>
+              </RouterLink>
+            </div>
+
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Bandeau VIP -->
+      <div class="relative mt-16 overflow-hidden rounded-3xl border border-[#D6AD60]/30 bg-gradient-to-r from-[#21190D] via-[#17130D] to-[#21190D] p-8 md:p-12">
+        <div class="absolute -right-10 -top-16 text-[180px] opacity-[0.06]">
+          👑
+        </div>
+
+        <div class="relative flex flex-col items-center justify-between gap-8 md:flex-row">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.3em] text-[#D6AD60]">
+              Royal VIP Club
+            </span>
+
+            <h3 class="mt-3 text-2xl font-black text-white md:text-3xl">
+              Le prestige a ses privilèges.
+            </h3>
+
+            <p class="mt-3 max-w-xl text-sm leading-7 text-gray-400">
+              Un espace dédié aux membres, avec des niveaux VIP et des avantages
+              virtuels à découvrir.
             </p>
           </div>
 
-          <div class="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p class="text-6xl font-black tracking-tight text-[#F2D99B] md:text-7xl">
-                {{ offers[0].credits }}
-              </p>
-              <p class="mt-2 text-xs font-bold tracking-[0.25em] text-[#D4AF62]">
-                CRÉDITS VIRTUELS
-              </p>
-            </div>
-
-            <span class="text-6xl text-[#D4AF62]">✦</span>
-          </div>
-
-          <div class="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-transparent via-[#D4AF62] to-transparent"></div>
-        </article>
-
-        <!-- Offres secondaires -->
-        <div class="flex flex-col gap-6 lg:col-span-2">
-
-          <article
-            v-for="offer in offers.slice(1)"
-            :key="offer.id"
-            class="group relative flex flex-1 items-center gap-5 overflow-hidden rounded-2xl border border-[#D4AF62]/20 bg-[#17130D] p-7 transition duration-500 hover:border-[#D4AF62]/70 hover:bg-[#211A0E]"
+          <RouterLink
+            :to="{ name: 'register' }"
+            class="shrink-0 rounded-full bg-gradient-to-r from-[#F8E5A7] to-[#B98535] px-8 py-4 text-sm font-black text-[#17110A] transition hover:scale-105"
           >
-            <div class="absolute -right-8 -top-10 text-9xl text-[#D4AF62]/5">
-              {{ offer.icon }}
-            </div>
-
-            <div class="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-[#D4AF62]/40 bg-[#D4AF62]/10 text-4xl text-[#E6BF69] transition group-hover:scale-105">
-              {{ offer.icon }}
-            </div>
-
-            <div class="relative min-w-0">
-              <p class="text-[9px] font-bold tracking-[0.25em] text-[#D4AF62]">
-                {{ offer.label }}
-              </p>
-
-              <h3 class="mt-2 text-lg font-bold text-white">
-                {{ offer.title }}
-              </h3>
-
-              <p class="mt-1 text-xs leading-5 text-gray-400">
-                {{ offer.description }}
-              </p>
-
-              <p class="mt-3 text-xl font-black text-[#E6BF69]">
-                {{ offer.credits }}
-                <span class="text-[9px] font-semibold tracking-wider">CRÉDITS</span>
-              </p>
-            </div>
-          </article>
-
+            Rejoindre Royal Casino
+          </RouterLink>
         </div>
       </div>
 
-      <!-- Mention légale -->
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-3 border-t border-[#D4AF62]/20 pt-7 text-center">
-        <span class="text-[#D4AF62]">♛</span>
-        <p class="text-xs tracking-wider text-gray-400">
-          CRÉDITS FICTIFS — AUCUNE VALEUR MONÉTAIRE — AUCUN ARGENT RÉEL
-        </p>
-      </div>
+      <p class="mt-8 text-center text-[10px] uppercase tracking-[0.2em] text-gray-600">
+        Avantages de démonstration · Crédits virtuels uniquement · Aucun argent réel
+      </p>
 
     </div>
   </section>

@@ -1,120 +1,141 @@
 
-<script setup>
-const values = [
-  {
-    number: '01',
-    icon: '♛',
-    title: 'Élégance & Prestige',
-    description: 'Un univers visuel raffiné inspiré des établissements de divertissement haut de gamme.'
-  },
-  {
-    number: '02',
-    icon: '✦',
-    title: 'Divertissement',
-    description: 'Une collection de jeux fictifs pour découvrir une expérience immersive et interactive.'
-  },
-  {
-    number: '03',
-    icon: '◇',
-    title: 'Expérience moderne',
-    description: 'Une plateforme intuitive, accessible et agréable sur ordinateur, tablette et mobile.'
-  }
-]
-</script>
-
 <template>
-  <section id="about" class="relative overflow-hidden bg-[#090806] px-6 py-28">
-
+  <section
+    id="about"
+    class="relative overflow-hidden bg-[#0B0B0D] px-5 py-24 md:px-10 lg:px-20"
+  >
     <!-- Lumières décoratives -->
-    <div class="absolute left-1/2 top-0 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-[#D4AF62]/10 blur-[150px]"></div>
+    <div class="pointer-events-none absolute left-0 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-amber-500/5 blur-[130px]"></div>
 
     <div class="relative mx-auto max-w-7xl">
 
-      <!-- En-tête -->
-      <div class="text-center">
-        <p class="text-xs font-bold uppercase tracking-[0.5em] text-[#D4AF62]">
-          L'esprit Royal Casino
-        </p>
+      <div class="grid items-center gap-16 lg:grid-cols-2">
 
-        <h2 class="mt-6 text-4xl font-black text-white md:text-6xl">
-          L'excellence au cœur de
-          <span class="block text-[#D4AF62]">notre univers.</span>
-        </h2>
+        <!-- Partie visuelle -->
+        <div class="relative mx-auto w-full max-w-lg">
 
-        <p class="mx-auto mt-6 max-w-2xl text-sm leading-8 text-gray-400 md:text-base">
-          Bienvenue dans ROYAL CASINO, une plateforme de divertissement
-          virtuel imaginée pour offrir une expérience élégante,
-          moderne et immersive.
-        </p>
-      </div>
+          <div class="absolute inset-0 rounded-full bg-[#D6AD60]/10 blur-[100px]"></div>
 
-      <!-- Emblème central -->
-      <div class="relative mx-auto my-20 flex max-w-3xl flex-col items-center overflow-hidden rounded-3xl border border-[#D4AF62]/30 bg-gradient-to-br from-[#30220E] via-[#151109] to-[#090806] px-6 py-16">
+          <div class="relative rounded-3xl border border-[#D6AD60]/30 bg-gradient-to-br from-[#211A10] via-[#151416] to-[#0B0B0D] p-8 md:p-12">
 
-        <div class="absolute inset-0 bg-[radial-gradient(circle,rgba(212,175,98,0.13),transparent_65%)]"></div>
+            <div class="absolute inset-4 rounded-2xl border border-white/10"></div>
 
-        <div class="relative flex h-36 w-36 items-center justify-center rounded-full border-2 border-[#D4AF62] bg-black/50 shadow-[0_0_70px_rgba(212,175,98,0.2)]">
-          <span class="text-7xl text-[#F2D99B]">♛</span>
-        </div>
+            <div class="relative flex flex-col items-center py-8 text-center">
 
-        <h3 class="relative mt-8 text-3xl font-black tracking-[0.18em] text-[#D4AF62] md:text-5xl">
-          ROYAL CASINO
-        </h3>
+              <div class="flex h-28 w-28 items-center justify-center rounded-full border border-[#D6AD60]/50 bg-black/40 shadow-2xl shadow-amber-500/10">
+                <span class="text-6xl">👑</span>
+              </div>
 
-        <div class="relative mt-5 h-px w-40 bg-gradient-to-r from-transparent via-[#D4AF62] to-transparent"></div>
+              <h3 class="mt-8 text-3xl font-black tracking-[0.2em] text-[#E8C77E]">
+                ROYAL
+              </h3>
 
-        <p class="relative mt-5 text-center text-xs tracking-[0.4em] text-gray-300">
-          L'ÉLÉGANCE DU DIVERTISSEMENT
-        </p>
+              <p class="mt-2 text-xs font-semibold uppercase tracking-[0.5em] text-gray-400">
+                Casino
+              </p>
 
-      </div>
+              <div class="my-8 h-px w-24 bg-gradient-to-r from-transparent via-[#D6AD60] to-transparent"></div>
 
-      <!-- Valeurs -->
-      <div class="mb-12 text-center">
-        <p class="text-xs font-bold uppercase tracking-[0.4em] text-[#D4AF62]">
-          Notre identité
-        </p>
+              <p class="max-w-xs text-sm leading-7 text-gray-400">
+                L'élégance du divertissement dans un univers virtuel unique.
+              </p>
 
-        <h3 class="mt-4 text-3xl font-bold text-white md:text-4xl">
-          Ce qui nous <span class="text-[#D4AF62]">distingue</span>
-        </h3>
-      </div>
+              <div class="mt-8 flex items-center gap-3 text-xs font-bold tracking-widest text-[#D6AD60]">
+                <span>✦</span>
+                <span>PRESTIGE · ÉLÉGANCE · DIVERTISSEMENT</span>
+                <span>✦</span>
+              </div>
 
-      <div class="grid gap-6 md:grid-cols-3">
-
-        <article
-          v-for="value in values"
-          :key="value.number"
-          class="group relative overflow-hidden rounded-2xl border border-[#D4AF62]/20 bg-[#15120C] p-8 transition duration-500 hover:-translate-y-2 hover:border-[#D4AF62]/70 hover:shadow-[0_15px_40px_rgba(212,175,98,0.10)]"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs tracking-widest text-[#D4AF62]/60">
-              {{ value.number }}
-            </span>
-
-            <span class="text-4xl text-[#D4AF62] transition duration-500 group-hover:scale-110">
-              {{ value.icon }}
-            </span>
+            </div>
           </div>
 
-          <h4 class="mt-9 text-xl font-bold text-white">
-            {{ value.title }}
-          </h4>
+          <div class="absolute -bottom-5 -right-5 rounded-2xl border border-[#D6AD60]/30 bg-[#171719] px-6 py-4 shadow-xl">
+            <p class="text-xs font-bold text-[#E8C77E]">100 % VIRTUEL</p>
+            <p class="mt-1 text-[10px] text-gray-500">Environnement de démonstration</p>
+          </div>
 
-          <p class="mt-4 text-sm leading-7 text-gray-400">
-            {{ value.description }}
+        </div>
+
+        <!-- Partie texte -->
+        <div>
+
+          <span class="text-xs font-bold uppercase tracking-[0.4em] text-[#D6AD60]">
+            À propos de Royal Casino
+          </span>
+
+          <h2 class="mt-5 text-3xl font-black leading-tight text-white md:text-5xl">
+            Plus qu'un casino,
+            <span class="bg-gradient-to-r from-[#F8E5A7] via-[#D6AD60] to-[#9D6B25] bg-clip-text text-transparent">
+              une expérience.
+            </span>
+          </h2>
+
+          <p class="mt-6 text-sm leading-8 text-gray-400 md:text-base">
+            Royal Casino est une plateforme de divertissement conçue pour
+            proposer une expérience immersive, élégante et moderne.
+            Découvrez différents univers de jeux dans un environnement
+            entièrement virtuel.
           </p>
 
-          <div class="mt-8 h-px w-12 bg-[#D4AF62] transition-all duration-500 group-hover:w-full"></div>
-        </article>
+          <div class="mt-10 space-y-7">
 
+            <div class="flex gap-5">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D6AD60]/30 bg-[#D6AD60]/10 text-2xl">
+                ♛
+              </div>
+
+              <div>
+                <h3 class="font-bold text-white">Élégance & Prestige</h3>
+                <p class="mt-2 text-sm leading-6 text-gray-500">
+                  Une identité visuelle raffinée et une ambiance inspirée
+                  des casinos de luxe.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex gap-5">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D6AD60]/30 bg-[#D6AD60]/10 text-2xl">
+                🎮
+              </div>
+
+              <div>
+                <h3 class="font-bold text-white">Divertissement virtuel</h3>
+                <p class="mt-2 text-sm leading-6 text-gray-500">
+                  Des expériences de jeux accessibles avec des crédits
+                  virtuels, sans argent réel.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex gap-5">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D6AD60]/30 bg-[#D6AD60]/10 text-2xl">
+                🛡️
+              </div>
+
+              <div>
+                <h3 class="font-bold text-white">Une expérience sécurisée</h3>
+                <p class="mt-2 text-sm leading-6 text-gray-500">
+                  Un espace pensé pour protéger les comptes et les données
+                  des utilisateurs.
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="mt-10 rounded-xl border border-[#D6AD60]/20 bg-[#D6AD60]/5 p-5">
+            <p class="text-xs font-bold uppercase tracking-widest text-[#D6AD60]">
+              <span class="mr-2">ⓘ</span> Mode démonstration
+            </p>
+
+            <p class="mt-2 text-sm leading-6 text-gray-400">
+              Royal Casino fonctionne exclusivement avec des crédits virtuels.
+              Aucun dépôt, retrait ou paiement en argent réel n'est proposé.
+            </p>
+          </div>
+
+        </div>
       </div>
-
-      <!-- Mode test -->
-      <p class="mt-16 text-center text-[10px] font-semibold tracking-[0.3em] text-[#D4AF62]">
-        ROYAL CASINO — EXPÉRIENCE VIRTUELLE — AUCUN ARGENT RÉEL
-      </p>
-
     </div>
   </section>
 </template>

@@ -1,9 +1,10 @@
 
 <script setup>
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRouter, useRoute } from 'vue-router'
 
 const router = useRouter()
+const route = useRoute()
 
 const form = ref({
   identifier: '',
@@ -17,7 +18,7 @@ const showTwoFactor = ref(false)
 const loading = ref(false)
 const error = ref('')
 
-function submitLogin() {
+async function submitLogin() {
   error.value = ''
 
   if (!form.value.identifier.trim() || !form.value.password) {
@@ -30,7 +31,7 @@ function submitLogin() {
     return
   }
 
-  // Étape provisoire : connexion à l'API Symfony à réaliser.
+  // La connexion réelle sera effectuée avec l'API Symfony.
   error.value = 'La connexion sera activée après intégration de Symfony.'
 }
 </script>

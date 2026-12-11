@@ -117,12 +117,17 @@ const game = computed(() => games[route.params.id] ?? null)
               </p>
 
               <div class="mt-8 flex flex-wrap gap-3">
+
                 <RouterLink
-                  to="/login"
+                  :to="{
+                    name: 'login',
+                    query: { redirect: route.fullPath }
+                  }"
                   class="rounded-lg bg-gradient-to-r from-[#D4AF62] to-[#F2D99B] px-7 py-4 text-sm font-bold text-black transition hover:brightness-110"
                 >
                   Se connecter pour jouer →
                 </RouterLink>
+
 
                 <span class="rounded-lg border border-[#D4AF62]/40 bg-black/30 px-5 py-4 text-xs font-semibold text-[#F2D99B]">
                   MODE TEST

@@ -1,9 +1,9 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+// import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 
-const router = useRouter()
 
 const step = ref(1)
 const showPassword = ref(false)
@@ -71,8 +71,15 @@ function validateStepOne() {
     errors.value.email = 'Veuillez saisir une adresse e-mail valide.'
   }
 
-  if (form.value.password.length < 12) {
-    errors.value.password = 'Le mot de passe doit contenir au moins 12 caractères.'
+  if (
+    form.value.password.length < 12 ||
+    !/[A-Z]/.test(form.value.password) ||
+    !/[a-z]/.test(form.value.password) ||
+    !/[0-9]/.test(form.value.password) ||
+    !/[^A-Za-z0-9]/.test(form.value.password)
+  ) {
+    errors.value.password =
+      'Utilisez au moins 12 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.'
   }
 
   if (form.value.username.trim().length < 3) {
@@ -385,13 +392,23 @@ function submitRegistration() {
 
               <label class="flex items-start gap-3 text-xs leading-5 text-gray-400">
                 <input v-model="form.acceptTerms" type="checkbox" class="mt-1 accent-[#D4AF62]" />
-                <span>J'accepte les <a href="/cgu" class="text-[#D4AF62] underline">conditions générales d'utilisation</a>.</span>
+                <span>J'accepte les 
+                  <RouterLink to="/cgu" class="text-[#D4AF62] underline">
+                    conditions générales d'utilisation
+                  </RouterLink>
+                  .
+                </span>
               </label>
               <p v-if="errors.acceptTerms" class="text-xs text-red-400">{{ errors.acceptTerms }}</p>
 
               <label class="flex items-start gap-3 text-xs leading-5 text-gray-400">
                 <input v-model="form.acceptPrivacy" type="checkbox" class="mt-1 accent-[#D4AF62]" />
-                <span>J'accepte la <a href="/confidentialite" class="text-[#D4AF62] underline">politique de confidentialité</a>.</span>
+                <span>J'accepte la 
+                <RouterLink to="/confidentialite" class="text-[#D4AF62] underline">
+                  politique de confidentialité
+                </RouterLink>
+                  .
+                </span>
               </label>
               <p v-if="errors.acceptPrivacy" class="text-xs text-red-400">{{ errors.acceptPrivacy }}</p>
 

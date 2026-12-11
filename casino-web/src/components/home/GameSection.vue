@@ -1,113 +1,181 @@
 
 <script setup>
+import { ref } from 'vue'
+
+const activeCategory = ref('Tous')
+
+const categories = [
+  'Tous',
+  'Machines à sous',
+  'Roulette',
+  'Cartes',
+  'Jackpot',
+]
+
 const games = [
   {
     id: 1,
-    name: 'Lucky Slots',
-    category: 'MACHINES À SOUS',
-    symbol: '🎰',
-    description: 'Découvrez nos machines à sous virtuelles.',
-    style: 'from-amber-900/60 via-[#211707] to-black'
+    name: 'Royal Slots',
+    category: 'Machines à sous',
+    description: 'Découvrez les machines à sous dans un univers royal.',
+    icon: '🎰',
+    color: 'from-amber-500/30 to-yellow-900/10',
+    status: 'Disponible bientôt',
+    tag: 'POPULAIRE',
   },
   {
     id: 2,
     name: 'Royal Roulette',
-    category: 'ROULETTE',
-    symbol: '🎡',
-    description: 'Explorez une roulette dans un univers élégant.',
-    style: 'from-yellow-900/50 via-[#211707] to-black'
+    category: 'Roulette',
+    description: 'Tentez votre chance autour de notre roulette royale.',
+    icon: '🎡',
+    color: 'from-red-500/30 to-rose-900/10',
+    status: 'Disponible bientôt',
+    tag: 'CLASSIQUE',
   },
   {
     id: 3,
     name: 'Blackjack Elite',
-    category: 'JEUX DE CARTES',
-    symbol: '🃏',
-    description: 'Découvrez le blackjack en simulation.',
-    style: 'from-red-950/50 via-[#211707] to-black'
-  }
+    category: 'Cartes',
+    description: 'Une expérience de cartes élégante et stratégique.',
+    icon: '🃏',
+    color: 'from-emerald-500/30 to-green-900/10',
+    status: 'Disponible bientôt',
+    tag: 'STRATÉGIE',
+  },
+  {
+    id: 4,
+    name: 'Mega Jackpot',
+    category: 'Jackpot',
+    description: 'Découvrez nos futurs jackpots en crédits virtuels.',
+    icon: '💎',
+    color: 'from-purple-500/30 to-violet-900/10',
+    status: 'Disponible bientôt',
+    tag: 'JACKPOT',
+  },
 ]
+
+const filteredGames = () => {
+  if (activeCategory.value === 'Tous') return games
+  return games.filter(game => game.category === activeCategory.value)
+}
 </script>
 
 <template>
-  <section id="games" class="bg-[#0B0A08] px-6 py-24">
+  <section id="games" class="relative overflow-hidden bg-[#0B0B0D] px-5 py-24 md:px-10 lg:px-20">
 
-    <div class="mx-auto max-w-7xl">
+    <!-- Lumières décoratives -->
+    <div class="pointer-events-none absolute -left-40 top-40 h-80 w-80 rounded-full bg-amber-500/5 blur-[120px]"></div>
+    <div class="pointer-events-none absolute -right-40 bottom-20 h-80 w-80 rounded-full bg-yellow-500/5 blur-[120px]"></div>
+
+    <div class="relative mx-auto max-w-7xl">
 
       <!-- En-tête -->
-      <div class="mb-14 text-center">
-        <p class="mb-4 text-xs font-semibold uppercase tracking-[0.4em] text-[#D4AF62]">
-          Découvrez notre univers
-        </p>
+      <div class="mb-12 text-center">
+        <span class="text-xs font-bold uppercase tracking-[0.4em] text-[#D6AD60]">
+          L'univers Royal Casino
+        </span>
 
-        <h2 class="text-4xl font-bold text-white md:text-5xl">
-          Nos jeux <span class="text-[#D4AF62]">Premium</span>
+        <h2 class="mt-4 text-3xl font-black text-white md:text-5xl">
+          Découvrez nos
+          <span class="bg-gradient-to-r from-[#F8E5A7] via-[#D6AD60] to-[#9D6B25] bg-clip-text text-transparent">
+            jeux exclusifs
+          </span>
         </h2>
 
-        <p class="mx-auto mt-5 max-w-xl text-gray-400">
-          Explorez une sélection de divertissements virtuels
-          dans une ambiance exclusive.
+        <p class="mx-auto mt-5 max-w-2xl text-sm leading-7 text-gray-400 md:text-base">
+          Explorez un univers de divertissement premium. Tous nos jeux
+          fonctionnent en mode test avec des crédits entièrement virtuels.
         </p>
       </div>
 
-      <!-- Cartes -->
-      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <!-- Catégories -->
+      <div class="mb-10 flex flex-wrap justify-center gap-3">
+        <button
+          v-for="category in categories"
+          :key="category"
+          @click="activeCategory = category"
+          class="rounded-full border px-5 py-2.5 text-xs font-semibold transition duration-300"
+          :class="activeCategory === category
+            ? 'border-[#D6AD60] bg-[#D6AD60] text-black shadow-lg shadow-amber-500/10'
+            : 'border-white/10 bg-white/[0.03] text-gray-400 hover:border-[#D6AD60]/50 hover:text-[#D6AD60]'"
+        >
+          {{ category }}
+        </button>
+      </div>
+
+      <!-- Jeux -->
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 
         <article
-          v-for="game in games"
+          v-for="game in filteredGames()"
           :key="game.id"
-          class="group overflow-hidden rounded-2xl border border-[#D4AF62]/20 bg-[#14120E] transition duration-500 hover:-translate-y-2 hover:border-[#D4AF62]/70 hover:shadow-[0_15px_45px_rgba(212,175,98,0.12)]"
+          class="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#141416] transition duration-500 hover:-translate-y-2 hover:border-[#D6AD60]/50 hover:shadow-2xl hover:shadow-amber-900/10"
         >
-
-          <!-- Illustration décorative -->
+          <!-- Illustration -->
           <div
-            :class="game.style"
-            class="relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-br"
+            class="relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br"
+            :class="game.color"
           >
-            <div class="absolute h-48 w-48 rounded-full bg-[#D4AF62]/10 blur-3xl"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle,rgba(214,173,96,0.16),transparent_65%)]"></div>
 
-            <div class="relative flex h-40 w-40 items-center justify-center rounded-full border border-[#D4AF62]/50 bg-black/30 shadow-[0_0_40px_rgba(212,175,98,0.15)] transition duration-500 group-hover:scale-110">
-              <span class="text-7xl drop-shadow-lg">
-                {{ game.symbol }}
-              </span>
-            </div>
+            <div class="absolute inset-4 rounded-xl border border-white/10"></div>
 
-            <span class="absolute right-5 top-5 rounded-full border border-[#D4AF62]/40 bg-black/50 px-3 py-2 text-[10px] font-bold tracking-wider text-[#D4AF62]">
-              MODE DÉMO
+            <span class="relative text-8xl drop-shadow-2xl transition duration-500 group-hover:scale-125 group-hover:rotate-6">
+              {{ game.icon }}
             </span>
 
-            <div class="absolute bottom-0 h-px w-full bg-gradient-to-r from-transparent via-[#D4AF62]/70 to-transparent"></div>
+            <span class="absolute left-5 top-5 rounded-full border border-[#D6AD60]/40 bg-black/50 px-3 py-1 text-[9px] font-bold tracking-widest text-[#E8C77E]">
+              {{ game.tag }}
+            </span>
+
+            <span class="absolute bottom-5 right-5 text-xs text-[#D6AD60]/60">
+              ✦ ROYAL
+            </span>
           </div>
 
-          <!-- Contenu -->
-          <div class="p-7">
-
-            <p class="mb-3 text-[10px] font-bold tracking-[0.3em] text-[#D4AF62]">
+          <!-- Informations -->
+          <div class="p-6">
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D6AD60]">
               {{ game.category }}
             </p>
 
-            <h3 class="text-2xl font-bold text-white">
+            <h3 class="mt-2 text-xl font-bold text-white transition group-hover:text-[#E8C77E]">
               {{ game.name }}
             </h3>
 
-            <p class="mt-3 min-h-12 text-sm leading-6 text-gray-400">
+            <p class="mt-3 min-h-[48px] text-sm leading-6 text-gray-400">
               {{ game.description }}
             </p>
 
-            <button
-              type="button"
-              disabled
-              class="mt-7 w-full cursor-not-allowed rounded-lg border border-[#D4AF62]/40 py-3 text-sm font-semibold text-[#D4AF62] opacity-80"
-            >
-              Bientôt disponible
-            </button>
+            <div class="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+              <span class="text-[10px] font-semibold text-gray-500">
+                {{ game.status }}
+              </span>
 
+              <span class="text-xl text-[#D6AD60] transition group-hover:translate-x-1">
+                →
+              </span>
+            </div>
           </div>
         </article>
 
       </div>
 
-      <p class="mt-12 text-center text-xs tracking-wider text-gray-500">
-        TOUS LES JEUX SONT FICTIFS — AUCUN ARGENT RÉEL
+      <!-- Bouton catalogue -->
+      <div class="mt-14 text-center">
+        <RouterLink
+          :to="{ name: 'casino' }"
+          class="inline-flex items-center gap-3 rounded-full border border-[#D6AD60]/60 px-8 py-4 text-sm font-bold text-[#E8C77E] transition duration-300 hover:bg-[#D6AD60] hover:text-black"
+        >
+          Explorer tous les jeux
+          <span>→</span>
+        </RouterLink>
+      </div>
+
+      <!-- Mention mode test -->
+      <p class="mt-8 text-center text-[10px] uppercase tracking-[0.2em] text-gray-600">
+        Mode test uniquement · Crédits virtuels · Aucun argent réel
       </p>
 
     </div>
