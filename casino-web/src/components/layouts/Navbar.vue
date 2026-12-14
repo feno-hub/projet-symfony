@@ -8,11 +8,11 @@ const menuOpen = ref(false)
 const links = [
   { label: 'Accueil', href: '/' },
   { label: 'Casino', href: '/casino' },
-  { label: 'Promotions', href: '#promotions' },
-  { label: 'VIP', href: '#vip' },
-  { label: 'Tournois', href: '#tournaments' },
-  { label: 'Jackpots', href: '#jackpots' },
-  { label: 'Gagnants', href: '#winners' }
+  { label: 'Promotions', href: '/promotions' },
+  { label: 'VIP', href: '/vip' },
+  { label: 'Tournois', href: '/tournois' },
+  { label: 'Jackpots', href: '/jackpots' },
+  { label: 'Gagnants', href: '/gagnant' }
 ]
 
 function closeMenu() {

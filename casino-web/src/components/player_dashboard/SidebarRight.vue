@@ -59,7 +59,7 @@ const formatNumber = (number) => {
       <p class="text-xs text-gray-400">Mon solde virtuel</p>
 
       <h3 class="mt-3 text-3xl font-bold text-[#E6C77C]">
-        {{ formatNumber(player.balance) }}
+        {{ formatNumber(player.balance) }} {{ player.currency }}
       </h3>
 
       <p class="mt-2 text-[10px] text-gray-500">

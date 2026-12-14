@@ -2,6 +2,10 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink, useRouter, useRoute } from 'vue-router'
+import api from '../../services/api'
+import { useAuthStore } from '../../stores/auth'
+
+const authStore = useAuthStore()
 
 const router = useRouter()
 const route = useRoute()
@@ -31,10 +35,35 @@ async function submitLogin() {
     return
   }
 
-  // La connexion réelle sera effectuée avec l'API Symfony.
-  error.value = 'La connexion sera activée après intégration de Symfony.'
+  loading.value = true
+
+  try {
+    const response = await api.post('/api/connexion', {
+      email: form.value.identifier.trim(),
+      password: form.value.password
+    })
+
+    if (response.data.success) {
+      authStore.setUser(response.data.user)
+      const redirect = route.query.redirect
+
+      const destination =
+        typeof redirect === 'string' && redirect.startsWith('/')
+          ? redirect
+          : '/joueur/espace'
+
+      await router.push(destination)
+    }
+  } catch (err) {
+    error.value =
+      err.response?.data?.message ||
+      'Une erreur est survenue. Veuillez réessayer.'
+  } finally {
+    loading.value = false
+  }
 }
 </script>
+
 
 <template>
   <main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080706] px-4 py-12 text-white sm:px-6">
@@ -75,14 +104,14 @@ async function submitLogin() {
           <!-- Identifiant -->
           <div>
             <label class="mb-2 block text-xs font-semibold text-gray-300">
-              Adresse e-mail ou pseudo
+              Adresse e-mail
             </label>
 
             <input
               v-model="form.identifier"
               type="text"
               autocomplete="username"
-              placeholder="Votre e-mail ou pseudo"
+              placeholder="Votre addresse e-mail"
               class="w-full rounded-lg border border-white/10 bg-[#080706] px-4 py-3.5 text-sm outline-none transition focus:border-[#D4AF62]"
             />
           </div>

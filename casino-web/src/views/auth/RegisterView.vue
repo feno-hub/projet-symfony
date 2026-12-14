@@ -1,16 +1,19 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-// import { RouterLink, useRouter } from 'vue-router'
 import { RouterLink } from 'vue-router'
-
+import axios from 'axios'
 
 const step = ref(1)
 const showPassword = ref(false)
+const isSubmitting = ref(false)
+const apiMessage = ref('')
+const apiSuccess = ref(false)
 
 const form = ref({
   email: '',
   password: '',
+  confirmPassword: '',
   username: '',
   title: '',
   firstName: '',
@@ -26,6 +29,8 @@ const form = ref({
   promoCode: '',
   referralCode: ''
 })
+
+const errors = ref({})
 
 const passwordStrength = computed(() => {
   const password = form.value.password
@@ -49,7 +54,7 @@ const passwordLabel = computed(() => {
 const isAdult = computed(() => {
   if (!form.value.birthDate) return false
 
-  const birth = new Date(form.value.birthDate)
+  const birth = new Date(`${form.value.birthDate}T00:00:00`)
   const today = new Date()
 
   let age = today.getFullYear() - birth.getFullYear()
@@ -61,8 +66,6 @@ const isAdult = computed(() => {
 
   return age >= 18 && birth <= today
 })
-
-const errors = ref({})
 
 function validateStepOne() {
   errors.value = {}
@@ -82,8 +85,12 @@ function validateStepOne() {
       'Utilisez au moins 12 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.'
   }
 
-  if (form.value.username.trim().length < 3) {
-    errors.value.username = 'Le pseudo doit contenir au moins 3 caractères.'
+  if (form.value.confirmPassword !== form.value.password) {
+    errors.value.confirmPassword = 'Les mots de passe ne correspondent pas.'
+  }
+
+  if (!/^[a-zA-Z0-9_-]{3,50}$/.test(form.value.username.trim())) {
+    errors.value.username = 'Le pseudo doit contenir entre 3 et 50 caractères : lettres, chiffres, _ ou -.'
   }
 
   return Object.keys(errors.value).length === 0
@@ -95,9 +102,11 @@ function validateStepTwo() {
   if (!form.value.title) errors.value.title = 'Choisissez une civilité.'
   if (!form.value.firstName.trim()) errors.value.firstName = 'Le prénom est obligatoire.'
   if (!form.value.lastName.trim()) errors.value.lastName = 'Le nom est obligatoire.'
+
   if (!form.value.birthDate || !isAdult.value) {
     errors.value.birthDate = 'Vous devez avoir au moins 18 ans.'
   }
+
   if (!form.value.country) errors.value.country = 'Sélectionnez votre pays.'
   if (!form.value.phone.trim()) errors.value.phone = 'Le téléphone est obligatoire.'
 
@@ -130,6 +139,7 @@ function nextStep() {
   if (valid) {
     step.value++
     errors.value = {}
+    apiMessage.value = ''
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 }
@@ -138,18 +148,68 @@ function previousStep() {
   if (step.value > 1) {
     step.value--
     errors.value = {}
+    apiMessage.value = ''
   }
 }
 
-function submitRegistration() {
+async function submitRegistration() {
   if (!validateStepThree()) return
 
-  // À connecter à l'API Symfony.
-  // Ne jamais activer le compte avant confirmation de l'e-mail.
-  alert('Interface prête. La création du compte sera activée après connexion à Symfony.')
-}
+  isSubmitting.value = true
+  apiMessage.value = ''
+  apiSuccess.value = false
 
+  try {
+    const payload = {
+      email: form.value.email.trim(),
+      username: form.value.username.trim(),
+      firstName: form.value.firstName.trim(),
+      lastName: form.value.lastName.trim(),
+      birthDate: form.value.birthDate,
+      country: form.value.country,
+      phone: form.value.phone.trim(),
+      plainPassword: form.value.password,
+      confirmPassword: form.value.confirmPassword,
+      currency: form.value.currency,
+      acceptTerms: form.value.acceptTerms,
+      acceptPrivacy: form.value.acceptPrivacy,
+      promoCode: form.value.promoCode.trim() || null,
+      referralCode: form.value.referralCode.trim() || null,
+      marketingConsent: form.value.marketing
+    }
+
+    const response = await axios.post(
+      'http://127.0.0.1:8000/api/inscription',
+      payload,
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    apiSuccess.value = true
+    apiMessage.value = response.data.message
+
+  } catch (error) {
+    if (error.response) {
+      const data = error.response.data
+
+      apiMessage.value = data.message || 'Une erreur est survenue.'
+
+      if (data.errors) {
+        errors.value = data.errors
+      }
+    } else {
+      apiMessage.value =
+        'Impossible de contacter le serveur. Vérifiez que Symfony est démarré.'
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+}
 </script>
+
 
 <template>
   <main class="flex min-h-screen items-center justify-center bg-[#080706] px-4 py-12 text-white sm:px-6">
@@ -215,6 +275,17 @@ function submitRegistration() {
           </div>
         </div>
 
+        <!-- Message de réponse de l'API -->
+        <div
+          v-if="apiMessage"
+          class="mb-6 rounded-lg border p-4 text-sm"
+          :class="apiSuccess
+            ? 'border-green-500/30 bg-green-500/10 text-green-400'
+            : 'border-red-500/30 bg-red-500/10 text-red-400'"
+        >
+          {{ apiMessage }}
+        </div>
+
         <!-- ÉTAPE 1 -->
         <div v-if="step === 1">
           <h1 class="text-2xl font-bold">Créer votre compte</h1>
@@ -274,6 +345,24 @@ function submitRegistration() {
               </div>
 
               <p v-if="errors.password" class="mt-2 text-xs text-red-400">{{ errors.password }}</p>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-xs font-semibold text-gray-300">
+                Confirmer le mot de passe
+              </label>
+
+              <input
+                v-model="form.confirmPassword"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Répétez votre mot de passe"
+                class="w-full rounded-lg border border-white/10 bg-[#080706] px-4 py-3 text-sm outline-none focus:border-[#D4AF62]"
+              />
+
+              <p v-if="errors.confirmPassword" class="mt-2 text-xs text-red-400">
+                {{ errors.confirmPassword }}
+              </p>
             </div>
 
             <div>
@@ -455,9 +544,16 @@ function submitRegistration() {
             v-else
             type="button"
             @click="submitRegistration"
-            class="rounded-lg bg-gradient-to-r from-[#B88A35] to-[#F2D99B] px-7 py-3 text-sm font-bold text-black transition hover:brightness-110"
+            :disabled="isSubmitting || apiSuccess"
+            class="rounded-lg bg-gradient-to-r from-[#B88A35] to-[#F2D99B] px-7 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Terminer l'inscription →
+            {{
+              isSubmitting
+                ? 'Création du compte...'
+                : apiSuccess
+                  ? 'Compte créé avec succès'
+                  : 'Terminer l’inscription →'
+            }}
           </button>
 
         </div>

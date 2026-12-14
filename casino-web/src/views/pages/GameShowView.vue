@@ -1,5 +1,7 @@
 
 <script setup>
+import Footer from '@/components/layouts/Footer.vue'
+import Navbar from '@/components/layouts/Navbar.vue'
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 
@@ -81,6 +83,7 @@ const game = computed(() => games[route.params.id] ?? null)
 </script>
 
 <template>
+  <Navbar />
   <main class="min-h-screen bg-[#080706] px-4 pb-20 pt-36 text-white sm:px-6">
 
     <div class="mx-auto max-w-[1200px]">
@@ -235,4 +238,6 @@ const game = computed(() => games[route.params.id] ?? null)
 
     </div>
   </main>
+
+  <Footer />
 </template>
