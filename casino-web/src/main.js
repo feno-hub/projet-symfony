@@ -9,22 +9,21 @@ import './assets/tailwind.css'
 const app = createApp(App)
 const pinia = createPinia()
 
-// Initialiser Pinia
 app.use(pinia)
 
-// Vérifier la session du joueur avant de démarrer le routeur
 async function initializeApp() {
     const authStore = useAuthStore(pinia)
 
-    await authStore.fetchUser()
+    try {
+        await authStore.fetchUser()
+    } catch (error) {
+        console.error('Erreur lors de la vérification de la session :', error)
+    }
 
-    // Démarrer le routeur après la vérification
     app.use(router)
 
-    // Attendre la fin de la navigation initiale
     await router.isReady()
 
-    // Afficher l'application
     app.mount('#app')
 }
 

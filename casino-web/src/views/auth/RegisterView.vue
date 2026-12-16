@@ -2,13 +2,16 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import axios from 'axios'
+import api from '../../services/api'
 
 const step = ref(1)
 const showPassword = ref(false)
 const isSubmitting = ref(false)
 const apiMessage = ref('')
 const apiSuccess = ref(false)
+const accountCreated = ref(false)
+const emailSent = ref(false)
+const apiStatus = ref('')
 
 const form = ref({
   email: '',
@@ -152,12 +155,16 @@ function previousStep() {
   }
 }
 
+
 async function submitRegistration() {
   if (!validateStepThree()) return
 
   isSubmitting.value = true
   apiMessage.value = ''
   apiSuccess.value = false
+  apiStatus.value = ''
+  accountCreated.value = false
+  emailSent.value = false
 
   try {
     const payload = {
@@ -178,22 +185,30 @@ async function submitRegistration() {
       marketingConsent: form.value.marketing
     }
 
-    const response = await axios.post(
-      'http://127.0.0.1:8000/api/inscription',
-      payload,
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      }
-    )
+    const response = await api.post('/api/inscription', payload)
 
-    apiSuccess.value = true
+    accountCreated.value = !!response.data.accountCreated
+    emailSent.value = !!response.data.emailSent
+
+    apiSuccess.value =
+      response.data.success &&
+      accountCreated.value &&
+      emailSent.value
+
+    apiStatus.value = apiSuccess.value ? 'success' : 'warning'
     apiMessage.value = response.data.message
 
   } catch (error) {
-    if (error.response) {
-      const data = error.response.data
+    const data = error.response?.data
+
+    if (data) {
+      accountCreated.value = !!data.accountCreated
+      emailSent.value = !!data.emailSent
+
+      apiStatus.value =
+        accountCreated.value && !emailSent.value
+          ? 'warning'
+          : 'error'
 
       apiMessage.value = data.message || 'Une erreur est survenue.'
 
@@ -201,6 +216,7 @@ async function submitRegistration() {
         errors.value = data.errors
       }
     } else {
+      apiStatus.value = 'error'
       apiMessage.value =
         'Impossible de contacter le serveur. Vérifiez que Symfony est démarré.'
     }
@@ -208,6 +224,7 @@ async function submitRegistration() {
     isSubmitting.value = false
   }
 }
+
 </script>
 
 
@@ -279,9 +296,11 @@ async function submitRegistration() {
         <div
           v-if="apiMessage"
           class="mb-6 rounded-lg border p-4 text-sm"
-          :class="apiSuccess
-            ? 'border-green-500/30 bg-green-500/10 text-green-400'
-            : 'border-red-500/30 bg-red-500/10 text-red-400'"
+          :class="{
+            'border-green-500/30 bg-green-500/10 text-green-400': apiStatus === 'success',
+            'border-yellow-500/30 bg-yellow-500/10 text-yellow-400': apiStatus === 'warning',
+            'border-red-500/30 bg-red-500/10 text-red-400': apiStatus === 'error'
+          }"
         >
           {{ apiMessage }}
         </div>
@@ -438,7 +457,6 @@ async function submitRegistration() {
                 <option value="EUR">EUR — Euro</option>
                 <option value="USD">USD — Dollar</option>
                 <option value="MGA">MGA — Ariary</option>
-                <option value="GBP">GBP — Livre sterling</option>
               </select>
             </div>
 
@@ -544,15 +562,17 @@ async function submitRegistration() {
             v-else
             type="button"
             @click="submitRegistration"
-            :disabled="isSubmitting || apiSuccess"
+            :disabled="isSubmitting || accountCreated"
             class="rounded-lg bg-gradient-to-r from-[#B88A35] to-[#F2D99B] px-7 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {{
               isSubmitting
                 ? 'Création du compte...'
-                : apiSuccess
-                  ? 'Compte créé avec succès'
-                  : 'Terminer l’inscription →'
+                : accountCreated && emailSent
+                  ? 'Compte créé — Vérifiez votre e-mail'
+                  : accountCreated
+                    ? 'Compte créé — E-mail non envoyé'
+                    : 'Terminer l’inscription →'
             }}
           </button>
 

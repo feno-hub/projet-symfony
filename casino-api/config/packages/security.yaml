@@ -46,6 +46,7 @@ security:
         # Réinitialisation du mot de passe
         - { path: ^/api/mot-de-passe-oublie$, roles: PUBLIC_ACCESS }
         - { path: ^/api/reinitialiser-mot-de-passe, roles: PUBLIC_ACCESS }
+        - { path: ^/api/verification-email/, roles: PUBLIC_ACCESS }
 
         # API privées
         - { path: ^/api, roles: ROLE_USER }

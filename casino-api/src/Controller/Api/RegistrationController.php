@@ -4,6 +4,8 @@ namespace App\Controller\Api;
 
 use App\DTO\RegistrationDTO;
 use App\Entity\User;
+use App\Security\EmailVerify;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,7 +22,8 @@ class RegistrationController extends AbstractController
         Request $request,
         ValidatorInterface $validator,
         EntityManagerInterface $entityManager,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        EmailVerify $emailVerifier
     ): JsonResponse {
 
         // 1. Récupérer les données JSON
@@ -217,10 +220,26 @@ class RegistrationController extends AbstractController
             ], 409);
         }
 
-        // 15. Retourner une réponse sécurisée
+        // 15. Envoyer l'e-mail de vérification
+        try {
+            $emailVerifier->sendEmailConfirmation($user);
+
+        } catch (TransportExceptionInterface $e) {
+            return $this->json([
+                'success' => false,
+                'accountCreated' => true,
+                'emailSent' => false,
+                'message' => 'Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Veuillez contacter le support.'
+            ], 503);
+        }
+
+        // 16. Retourner une réponse sécurisée
         return $this->json([
             'success' => true,
-            'message' => 'Votre compte a été créé avec succès.',
+            'accountCreated' => true,
+            'emailSent' => true,
+            'emailVerificationRequired' => true,
+            'message' => 'Votre compte a été créé. Consultez votre boîte e-mail pour confirmer votre adresse.',
             'user' => [
                 'id' => $user->getId(),
                 'email' => $user->getEmail(),
@@ -228,5 +247,6 @@ class RegistrationController extends AbstractController
                 'referralCode' => $user->getReferralCode()
             ]
         ], 201);
+        
     }
 }

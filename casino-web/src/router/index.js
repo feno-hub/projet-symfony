@@ -24,6 +24,7 @@ import GagnantView from '@/views/pages/GagnantView.vue'
 import PlayerPromotionView from '@/views/player_dashboard/PlayerPromotionView.vue'
 import PlayerVipView from '@/views/player_dashboard/PlayerVipView.vue'
 import PlayerTournamentsView from '@/views/player_dashboard/PlayerTournamentsView.vue'
+import VerifyEmailView from '@/views/auth/VerifyEmailView.vue'
 
 
 const router = createRouter({
@@ -75,12 +76,14 @@ const router = createRouter({
         {
             path: '/inscription',
             name: 'register',
-            component: RegisterView
+            component: RegisterView,
+            meta: { guestOnly: true }
         },
         {
             path: '/connexion',
             name: 'login',
-            component: LoginView
+            component: LoginView,
+            meta: { guestOnly: true }
         },
         {
             path: '/mot-de-passe-oublie',
@@ -91,6 +94,11 @@ const router = createRouter({
             path: '/reinitialiser-mot-de-passe/:token',
             name: 'reset-password',
             component: ResetPasswordView
+        },
+        {
+            path: '/verification-email',
+            name: 'verify-email',
+            component: VerifyEmailView
         },
 
         // Espace joueur : routes protégées
@@ -153,23 +161,26 @@ const router = createRouter({
 router.beforeEach(async (to) => {
     const authStore = useAuthStore()
 
-    if (to.meta.requiresAuth) {
-        if (!authStore.initialized) {
-            await authStore.fetchUser()
-        }
+    // Vérifier l'authentification avant d'accéder
+    // aux pages protégées ou réservées aux visiteurs
+    if (
+        (to.meta.requiresAuth || to.meta.guestOnly) &&
+        !authStore.initialized
+    ) {
+        await authStore.fetchUser()
+    }
 
-        if (!authStore.isAuthenticated) {
-            return {
-                name: 'login',
-                query: {
-                    redirect: to.fullPath
-                }
-            }
+    // Empêcher les visiteurs d'accéder à l'espace joueur
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+        return {
+            name: 'login',
+            query: { redirect: to.fullPath }
         }
     }
 
-    // Un joueur déjà connecté ne doit pas retourner à la connexion
-    if (to.name === 'login' && authStore.isAuthenticated) {
+    // Empêcher les utilisateurs connectés
+    // d'accéder à la connexion et à l'inscription
+    if (to.meta.guestOnly && authStore.isAuthenticated) {
         return { name: 'player.dashboard' }
     }
 

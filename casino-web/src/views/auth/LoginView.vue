@@ -40,24 +40,34 @@ async function submitLogin() {
   try {
     const response = await api.post('/api/connexion', {
       email: form.value.identifier.trim(),
-      password: form.value.password
+      password: form.value.password,
+      remember: form.value.remember,
+      code: showTwoFactor.value ? form.value.code : null
     })
 
-    if (response.data.success) {
-      authStore.setUser(response.data.user)
-      const redirect = route.query.redirect
-
-      const destination =
-        typeof redirect === 'string' && redirect.startsWith('/')
-          ? redirect
-          : '/joueur/espace'
-
-      await router.push(destination)
+    if (!response.data.success) {
+      error.value = response.data.message || 'Identifiants incorrects.'
+      return
     }
+
+    authStore.setUser(response.data.user)
+
+    const redirect = route.query.redirect
+
+    const destination =
+      typeof redirect === 'string' &&
+      redirect.startsWith('/') &&
+      !redirect.startsWith('//')
+        ? redirect
+        : '/joueur/espace'
+
+    await router.push(destination)
+
   } catch (err) {
     error.value =
       err.response?.data?.message ||
       'Une erreur est survenue. Veuillez réessayer.'
+
   } finally {
     loading.value = false
   }
