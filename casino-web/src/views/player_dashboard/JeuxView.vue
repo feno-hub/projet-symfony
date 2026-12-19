@@ -3,7 +3,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import SidebarLeft from '@/components/player_dashboard/SidebarLeft.vue'
-// import { getWallet } from '@/Services/wallet'
+import { getWallet } from '@/services/wallet'
 
 const search = ref('')
 const activeCategory = ref('Tous')

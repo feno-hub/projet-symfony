@@ -27,6 +27,27 @@ const playerName = computed(() => {
   return `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || 'Joueur Royal'
 })
 
+const games = [
+  {
+    name: 'Royal Slots',
+    icon: '🎰',
+    category: 'Machines à sous',
+    status: 'Disponible',
+  },
+  {
+    name: 'Royal Roulette',
+    icon: '🎡',
+    category: 'Roulette',
+    status: 'Disponible',
+  },
+  {
+    name: 'Blackjack Elite',
+    icon: '🃏',
+    category: 'Jeux de cartes',
+    status: 'Disponible',
+  },
+]
+
 const stats = computed(() => [
   {
     label: 'Crédits virtuels',
@@ -54,11 +75,11 @@ const stats = computed(() => [
   },
 ])
 
-const games = [
-  { name: 'Lucky Slots', category: 'Machines à sous', icon: '🎰', status: 'Disponible' },
-  { name: 'Royal Roulette', category: 'Roulette', icon: '🎡', status: 'Disponible' },
-  { name: 'Blackjack Elite', category: 'Jeux de cartes', icon: '🃏', status: 'Bientôt' },
-]
+// const games = [
+//   { name: 'Lucky Slots', category: 'Machines à sous', icon: '🎰', status: 'Disponible' },
+//   { name: 'Royal Roulette', category: 'Roulette', icon: '🎡', status: 'Disponible' },
+//   { name: 'Blackjack Elite', category: 'Jeux de cartes', icon: '🃏', status: 'Bientôt' },
+// ]
 
 const missions = [
   {

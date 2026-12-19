@@ -4,6 +4,7 @@ namespace App\Controller\Api;
 
 use App\DTO\RegistrationDTO;
 use App\Entity\User;
+use App\Entity\WalletTransaction;
 use App\Security\EmailVerify;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -208,9 +209,25 @@ class RegistrationController extends AbstractController
             ], 422);
         }
 
-        // 14. Enregistrer l'utilisateur dans MySQL
+        // 14. Attribuer les crédits virtuels de bienvenue
+        $welcomeBonus = '1000.00';
+
+        $user->setBalance($welcomeBonus);
+
+        $welcomeTransaction = new WalletTransaction();
+        $welcomeTransaction->setType('bonus');
+        $welcomeTransaction->setAmount($welcomeBonus);
+        $welcomeTransaction->setBalanceBefore('0.00');
+        $welcomeTransaction->setBalanceAfter($welcomeBonus);
+        $welcomeTransaction->setDescription('Bonus de bienvenue ROYAL CASINO');
+        $welcomeTransaction->setReferenceKey('welcome_bonus_registration');
+        $welcomeTransaction->setCreatedAt(new \DateTimeImmutable());
+        $welcomeTransaction->setUser($user);
+
+        // Enregistrer le joueur et sa transaction ensemble
         try {
             $entityManager->persist($user);
+            $entityManager->persist($welcomeTransaction);
             $entityManager->flush();
 
         } catch (UniqueConstraintViolationException $e) {
@@ -219,6 +236,8 @@ class RegistrationController extends AbstractController
                 'message' => 'Cette adresse email ou ce pseudo est déjà utilisé.'
             ], 409);
         }
+
+        // 15. Envoyer l'e-mail de vérification
 
         // 15. Envoyer l'e-mail de vérification
         try {

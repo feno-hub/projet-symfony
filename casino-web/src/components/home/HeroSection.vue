@@ -99,7 +99,7 @@ import { RouterLink } from 'vue-router'
         <!-- Roulette principale -->
         <div class="relative aspect-square w-[82%] rounded-full border-[10px] border-[#9C702D] bg-gradient-to-br from-[#F2D99B] via-[#5D4119] to-[#D4AF62] p-3 shadow-[0_0_100px_rgba(212,175,98,0.25)] sm:border-[14px] sm:p-4">
 
-          <div class="relative flex h-full w-full items-center justify-center rounded-full border-4 border-[#E7C779] bg-[conic-gradient(from_0deg,#8e2020_0deg_30deg,#111_30deg_60deg,#a82020_60deg_90deg,#111_90deg_120deg,#a82020_120deg_150deg,#111_150deg_180deg,#a82020_180deg_210deg,#111_210deg_240deg,#a82020_240deg_270deg,#111_270deg_300deg,#a82020_300deg_330deg,#111_330deg_360deg)]">
+          <div class="relative flex h-full w-full items-center justify-center rounded-full border-4 border-[#E7C779] bg-[conic-gradient(from_0deg,#8e2020_0deg_30deg,#111_30deg_60deg,#a82020_60deg_90deg,#111_90deg_120deg,#a82020_120deg_150deg,#111_150deg_180deg,#a82020_180deg_210deg,#111_210deg_240deg,#a82020_240deg_270deg,#111_270deg_300deg,#a82020_300deg_330deg,#111_330deg_360deg)] cercle">
 
             <div class="absolute inset-4 rounded-full border-2 border-[#E8C77B]/70 sm:inset-6"></div>
             <div class="absolute inset-10 rounded-full border border-[#E8C77B]/50 sm:inset-14"></div>
@@ -122,7 +122,7 @@ import { RouterLink } from 'vue-router'
         </div>
 
         <!-- Haut droite : pique -->
-        <div class="absolute right-[10%] top-[8%] z-20 flex h-14 w-10 rotate-[15deg] items-center justify-center rounded-lg border border-[#D4AF62] bg-[#17120B] text-3xl text-white shadow-xl sm:h-20 sm:w-14 sm:text-4xl">
+        <div class="absolute right-[10%] top-[8%] z-20 flex h-14 w-10 rotate-[15deg] items-center justify-center rounded-lg border border-[#D4AF62] bg-[#17120B] text-3xl text-white shadow-xl sm:h-20 sm:w-14 sm:text-4xl icon">
           ♠
         </div>
 
@@ -137,12 +137,12 @@ import { RouterLink } from 'vue-router'
         </div>
 
         <!-- Bas gauche : dés -->
-        <div class="absolute bottom-[12%] left-[8%] z-20 rotate-[-12deg] text-4xl drop-shadow-[0_0_15px_rgba(212,175,98,0.6)] sm:text-5xl">
+        <div class="absolute bottom-[12%] left-[8%] z-20 rotate-[-12deg] text-4xl drop-shadow-[0_0_15px_rgba(212,175,98,0.6)] sm:text-5xl icon">
           🎲
         </div>
 
         <!-- Bas droite : jeton -->
-        <div class="absolute bottom-[10%] right-[8%] z-20 flex h-14 w-14 rotate-12 items-center justify-center rounded-full border-4 border-[#F2D99B] bg-gradient-to-br from-[#D4AF62] to-[#765019] text-xl font-black text-black shadow-xl sm:h-16 sm:w-16 sm:text-2xl">
+        <div class="absolute bottom-[10%] right-[8%] z-20 flex h-14 w-14 rotate-12 items-center justify-center rounded-full border-4 border-[#F2D99B] bg-gradient-to-br from-[#D4AF62] to-[#765019] text-xl font-black text-black shadow-xl sm:h-16 sm:w-16 sm:text-2xl icon" >
           7
         </div>
 
@@ -174,3 +174,25 @@ import { RouterLink } from 'vue-router'
 
   </section>
 </template>
+
+<style scoped>
+.cercle {
+  animation: rotation 2s linear infinite;
+}
+
+.icon {
+  animation: scales 2s linear infinite alternate;
+}
+
+@keyframes rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scales {
+  to {
+    transform: scale(1.5);
+  }
+}
+</style>

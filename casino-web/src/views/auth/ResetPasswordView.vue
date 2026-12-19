@@ -2,6 +2,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import api from '../../services/api'
 
 const route = useRoute()
 
@@ -9,6 +10,7 @@ const password = ref('')
 const confirmation = ref('')
 const showPassword = ref(false)
 const success = ref(false)
+const loading = ref(false)
 const error = ref('')
 
 const token = route.params.token
@@ -25,7 +27,14 @@ const strength = computed(() => {
   return score
 })
 
-function resetPassword() {
+const strengthLabel = computed(() => {
+  if (!password.value) return 'Non renseigné'
+  if (strength.value <= 2) return 'Faible'
+  if (strength.value <= 4) return 'Moyen'
+  return 'Fort'
+})
+
+async function resetPassword() {
   error.value = ''
 
   if (!password.value || !confirmation.value) {
@@ -48,12 +57,29 @@ function resetPassword() {
     return
   }
 
-  // À connecter à Symfony :
-  // POST /auth/password/reset
-  // Le serveur vérifiera le token, son expiration
-  // et révoquera toutes les sessions existantes.
+  loading.value = true
 
-  error.value = 'La réinitialisation sera activée après connexion à Symfony.'
+  try {
+    const response = await api.post('/api/reinitialiser-mot-de-passe', {
+      token,
+      password: password.value,
+      confirmation: confirmation.value,
+    })
+
+    if (response.data.success) {
+      success.value = true
+      password.value = ''
+      confirmation.value = ''
+    } else {
+      error.value = response.data.message || 'La réinitialisation a échoué.'
+    }
+  } catch (err) {
+    error.value =
+      err.response?.data?.message ||
+      'Impossible de réinitialiser le mot de passe. Veuillez réessayer.'
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
@@ -93,11 +119,10 @@ function resetPassword() {
           </h1>
 
           <p class="mt-3 text-sm leading-7 text-gray-400">
-            Choisissez un nouveau mot de passe pour retrouver
-            l'accès à votre compte Royal Casino.
+            Choisissez un nouveau mot de passe sécurisé pour votre compte ROYAL CASINO.
           </p>
 
-          <form @submit.prevent="resetPassword" class="mt-8 space-y-5">
+          <form @submit.prevent="resetPassword" class="mt-8 space-y-6">
 
             <!-- Nouveau mot de passe -->
             <div>
@@ -105,38 +130,46 @@ function resetPassword() {
                 Nouveau mot de passe
               </label>
 
-              <div class="flex overflow-hidden rounded-lg border border-white/10 bg-[#080706] focus-within:border-[#D4AF62]">
+              <div class="relative">
                 <input
                   v-model="password"
                   :type="showPassword ? 'text' : 'password'"
                   autocomplete="new-password"
-                  placeholder="12 caractères minimum"
-                  class="min-w-0 flex-1 bg-transparent px-4 py-4 text-sm outline-none"
+                  placeholder="Minimum 12 caractères"
+                  class="w-full rounded-lg border border-white/10 bg-[#080706] px-4 py-4 pr-16 text-sm outline-none transition focus:border-[#D4AF62]"
                 />
 
                 <button
                   type="button"
                   @click="showPassword = !showPassword"
-                  class="px-4 text-xs text-[#D4AF62]"
+                  class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[#D4AF62]"
                 >
                   {{ showPassword ? 'Masquer' : 'Afficher' }}
                 </button>
               </div>
 
-              <div class="mt-3 flex items-center justify-between">
-                <span class="text-[10px] text-gray-500">Robustesse</span>
-                <span class="text-xs font-bold text-[#D4AF62]">
-                  {{ password ? (strength >= 4 ? 'Fort' : strength >= 3 ? 'Moyen' : 'Faible') : 'Non renseigné' }}
-                </span>
-              </div>
+              <!-- Indicateur de force -->
+              <div class="mt-3">
+                <div class="flex justify-between text-xs">
+                  <span class="text-gray-400">Force du mot de passe</span>
+                  <span :class="strength >= 4 ? 'text-green-400' : 'text-[#D4AF62]'">
+                    {{ strengthLabel }}
+                  </span>
+                </div>
 
-              <div class="mt-2 flex gap-1">
-                <span
-                  v-for="n in 5"
-                  :key="n"
-                  class="h-1.5 flex-1 rounded-full"
-                  :class="strength >= n ? 'bg-[#D4AF62]' : 'bg-white/10'"
-                ></span>
+                <div class="mt-2 flex gap-1">
+                  <div
+                    v-for="level in 5"
+                    :key="level"
+                    class="h-1.5 flex-1 rounded-full transition"
+                    :class="strength >= level ? 'bg-[#D4AF62]' : 'bg-white/10'"
+                  ></div>
+                </div>
+
+                <p class="mt-2 text-xs text-gray-500">
+                  Utilisez au moins 12 caractères, des majuscules, des minuscules,
+                  des chiffres et des caractères spéciaux.
+                </p>
               </div>
             </div>
 
@@ -161,9 +194,10 @@ function resetPassword() {
 
             <button
               type="submit"
-              class="w-full rounded-lg bg-gradient-to-r from-[#B88A35] to-[#F2D99B] px-6 py-4 text-sm font-bold text-black transition hover:brightness-110"
+              :disabled="loading"
+              class="w-full rounded-lg bg-gradient-to-r from-[#B88A35] to-[#F2D99B] px-6 py-4 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Réinitialiser mon mot de passe →
+              {{ loading ? 'Réinitialisation en cours...' : 'Réinitialiser mon mot de passe →' }}
             </button>
 
           </form>
@@ -202,10 +236,6 @@ function resetPassword() {
           ← Retour à la connexion
         </RouterLink>
       </div>
-
-      <p class="mt-6 text-center text-[10px] font-semibold uppercase tracking-wider text-[#D4AF62]/70">
-        ROYAL CASINO — MODE TEST
-      </p>
 
     </div>
   </main>
