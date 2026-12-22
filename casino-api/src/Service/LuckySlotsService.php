@@ -11,6 +11,9 @@ use RuntimeException;
 
 class LuckySlotsService
 {
+    // Probabilité de victoire : 60 %
+    private const WIN_CHANCE = 60;
+
     private const SYMBOLS = [
         '🍒',
         '🍋',
@@ -45,16 +48,17 @@ class LuckySlotsService
         }
 
         $connection = $this->entityManager->getConnection();
-
         $connection->beginTransaction();
 
         try {
-            // Verrouille le compte pendant toute la partie.
-            $lockedUser = $this->entityManager->find(
-                User::class,
-                $user->getId(),
-                LockMode::PESSIMISTIC_WRITE
-            );
+            // Verrouiller le compte pendant la partie.
+            $lockedUser = $this->entityManager
+                ->createQuery(
+                    'SELECT u FROM App\Entity\User u WHERE u.id = :id'
+                )
+                ->setParameter('id', $user->getId())
+                ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                ->getOneOrNullResult();
 
             if (!$lockedUser instanceof User) {
                 throw new RuntimeException('Joueur introuvable.');
@@ -62,13 +66,14 @@ class LuckySlotsService
 
             $balanceBefore = $lockedUser->getBalance() ?? '0.00';
 
+            // Vérifier le solde.
             if (bccomp($balanceBefore, (string) $bet, 2) < 0) {
                 throw new InvalidArgumentException(
                     'Solde insuffisant pour cette mise.'
                 );
             }
 
-            // Débit de la mise.
+            // Débiter la mise.
             $balanceAfterBet = bcsub(
                 $balanceBefore,
                 (string) $bet,
@@ -87,20 +92,41 @@ class LuckySlotsService
                 'lucky_slots_bet'
             );
 
-            // Tirage aléatoire réalisé exclusivement côté serveur.
-            $symbols = [];
+            // Tirage de la victoire : 60 chances sur 100.
+            $win = random_int(1, 10000)
+                <= self::WIN_CHANCE * 100;
 
-            for ($i = 0; $i < 3; $i++) {
-                $symbols[] = self::SYMBOLS[
+            // Générer les symboles selon le résultat.
+            if ($win) {
+                // Trois symboles identiques en cas de victoire.
+                $symbol = self::SYMBOLS[
                     random_int(0, count(self::SYMBOLS) - 1)
+                ];
+
+                $symbols = [$symbol, $symbol, $symbol];
+            } else {
+                // Trois symboles non identiques en cas de défaite.
+                $first = random_int(0, count(self::SYMBOLS) - 1);
+                $second = random_int(0, count(self::SYMBOLS) - 1);
+                $third = random_int(0, count(self::SYMBOLS) - 1);
+
+                // Empêcher une combinaison gagnante.
+                if ($first === $second && $second === $third) {
+                    $third = ($third + 1) % count(self::SYMBOLS);
+                }
+
+                $symbols = [
+                    self::SYMBOLS[$first],
+                    self::SYMBOLS[$second],
+                    self::SYMBOLS[$third],
                 ];
             }
 
-            // Calcul du gain.
+            // Calculer le gain.
             $payout = '0.00';
+            $multiplier = 0;
 
-            if ($symbols[0] === $symbols[1]
-                && $symbols[1] === $symbols[2]) {
+            if ($win) {
                 $multiplier = self::MULTIPLIERS[$symbols[0]];
 
                 $payout = bcmul(
@@ -110,13 +136,15 @@ class LuckySlotsService
                 );
             }
 
+            // Calculer le nouveau solde.
             $balanceAfterGame = bcadd(
                 $balanceAfterBet,
                 $payout,
                 2
             );
 
-            if (bccomp($payout, '0.00', 2) > 0) {
+            // Créditer le gain.
+            if ($win) {
                 $lockedUser->setBalance($balanceAfterGame);
 
                 $this->recordTransaction(
@@ -138,13 +166,12 @@ class LuckySlotsService
                 'symbols' => $symbols,
                 'bet' => $bet,
                 'payout' => $payout,
-                'multiplier' => $payout !== '0.00'
-                    ? self::MULTIPLIERS[$symbols[0]]
-                    : 0,
+                'multiplier' => $multiplier,
                 'balance' => $balanceAfterGame,
                 'currency' => $lockedUser->getCurrency(),
-                'win' => $payout !== '0.00',
+                'win' => $win,
             ];
+
         } catch (\Throwable $exception) {
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();

@@ -2,8 +2,10 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const menuOpen = ref(false)
+const authStore = useAuthStore()
 
 const links = [
   { label: 'Accueil', href: '/' },
@@ -55,19 +57,32 @@ function closeMenu() {
 
       <!-- Actions ordinateur -->
       <div class="hidden shrink-0 items-center gap-3 lg:flex">
-        <RouterLink
-          :to="{ name: 'login' }"
-          class="rounded-sm border border-[#D4AF62]/60 px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#D4AF62] transition duration-300 hover:bg-[#D4AF62]/10"
-        >
-          Connexion
-        </RouterLink>
 
         <RouterLink
-          :to="{ name: 'register' }"
-          class="rounded-sm bg-gradient-to-r from-[#A8792C] via-[#E8C77B] to-[#B78A3D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg shadow-[#D4AF62]/10 transition duration-300 hover:-translate-y-1 hover:shadow-[#D4AF62]/30"
+          v-if="authStore.isAuthenticated"
+          to="/joueur/espace"
+          class="flex items-center gap-2 rounded-sm bg-gradient-to-r from-[#A8792C] to-[#E8C77B] px-6 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg transition hover:-translate-y-1"
         >
-          Inscription
+          <span>👤</span>
+          Mon profil
         </RouterLink>
+
+        <template v-else>
+          <RouterLink
+            :to="{ name: 'login' }"
+            class="rounded-sm border border-[#D4AF62]/60 px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#D4AF62] transition hover:bg-[#D4AF62]/10"
+          >
+            Connexion
+          </RouterLink>
+
+          <RouterLink
+            :to="{ name: 'register' }"
+            class="rounded-sm bg-gradient-to-r from-[#A8792C] via-[#E8C77B] to-[#B78A3D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg transition hover:-translate-y-1"
+          >
+            Inscription
+          </RouterLink>
+        </template>
+
       </div>
 
       <!-- Bouton menu mobile -->
@@ -113,22 +128,35 @@ function closeMenu() {
           </RouterLink>
 
           <!-- Actions mobile -->
-          <div class="mt-4 grid grid-cols-2 gap-3 border-t border-[#D4AF62]/20 pt-5">
-            <RouterLink
-              :to="{ name: 'login' }"
-              class="rounded-sm border border-[#D4AF62]/60 px-3 py-3 text-center text-xs font-bold uppercase tracking-wider text-[#D4AF62] transition hover:bg-[#D4AF62]/10"
-              @click="closeMenu"
-            >
-              Connexion
-            </RouterLink>
+          <div class="mt-4 border-t border-[#D4AF62]/20 pt-5">
 
             <RouterLink
-              :to="{ name: 'register' }"
-              class="rounded-sm bg-gradient-to-r from-[#A8792C] to-[#E8C77B] px-3 py-3 text-center text-xs font-bold uppercase tracking-wider text-black"
+              v-if="authStore.isAuthenticated"
+              to="/joueur/espace"
+              class="block rounded-sm bg-gradient-to-r from-[#A8792C] to-[#E8C77B] px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-black"
               @click="closeMenu"
             >
-              Inscription
+              👤 Mon profil
             </RouterLink>
+
+            <div v-else class="grid grid-cols-2 gap-3">
+              <RouterLink
+                :to="{ name: 'login' }"
+                class="rounded-sm border border-[#D4AF62]/60 px-3 py-3 text-center text-xs font-bold uppercase tracking-wider text-[#D4AF62]"
+                @click="closeMenu"
+              >
+                Connexion
+              </RouterLink>
+
+              <RouterLink
+                :to="{ name: 'register' }"
+                class="rounded-sm bg-gradient-to-r from-[#A8792C] to-[#E8C77B] px-3 py-3 text-center text-xs font-bold uppercase tracking-wider text-black"
+                @click="closeMenu"
+              >
+                Inscription
+              </RouterLink>
+            </div>
+
           </div>
 
           <p class="mt-5 text-center text-[9px] uppercase tracking-[0.2em] text-[#D4AF62]/50">

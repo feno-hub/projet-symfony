@@ -101,7 +101,7 @@ const router = createRouter({
             component: VerifyEmailView
         },
 
-        // Espace joueur : routes protégées
+        // Espace joueur
         {
             path: '/joueur/espace',
             name: 'player.dashboard',

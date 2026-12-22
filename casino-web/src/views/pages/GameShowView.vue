@@ -2,10 +2,120 @@
 <script setup>
 import Footer from '@/components/layouts/Footer.vue'
 import Navbar from '@/components/layouts/Navbar.vue'
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import api from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
+
+const authStore = useAuthStore()
+
+// Portefeuille virtuel
+const balance = ref('0.00')
+const currency = ref('EUR')
+
+// Jeu Lucky Slots
+const selectedBet = ref(10)
+const symbols = ref(['❔', '❔', '❔'])
+const spinning = ref(false)
+const gameMessage = ref('')
+const gameWon = ref(false)
+const payout = ref('0.00')
+const multiplier = ref(0)
+
+// Récupération du portefeuille
+async function loadWallet() {
+  if (!authStore.isAuthenticated) return
+
+  try {
+    const response = await api.get('/api/wallet')
+
+    if (response.data.success) {
+      balance.value = response.data.wallet.balance
+      currency.value = response.data.wallet.currency
+    }
+  } catch (error) {
+    console.error('Erreur de chargement du portefeuille :', error)
+  }
+}
+
+
+// Lancement d'une partie avec animation réaliste
+async function playLuckySlots() {
+  if (spinning.value) return
+
+  spinning.value = true
+  gameMessage.value = ''
+  gameWon.value = false
+
+  const reelTimers = []
+  const availableSymbols = ['🍒', '🍋', '🍊', '🔔', '💎', '7️⃣']
+
+  // Préparation des rouleaux
+  symbols.value = ['❔', '❔', '❔']
+
+  try {
+    // Démarrage du défilement des trois rouleaux
+    for (let i = 0; i < 3; i++) {
+      const timer = setInterval(() => {
+        const newSymbols = [...symbols.value]
+
+        newSymbols[i] =
+          availableSymbols[
+            Math.floor(Math.random() * availableSymbols.length)
+          ]
+
+        symbols.value = newSymbols
+      }, 65 + i * 10)
+
+      reelTimers.push(timer)
+    }
+
+    // Demande du résultat au serveur Symfony
+    const response = await api.post('/api/games/lucky-slots/spin', {
+      bet: selectedBet.value
+    })
+
+    const result = response.data
+
+    // Arrêt successif des rouleaux
+    for (let i = 0; i < 3; i++) {
+      clearInterval(reelTimers[i])
+
+      const finalSymbols = [...symbols.value]
+      finalSymbols[i] = result.symbols[i]
+      symbols.value = finalSymbols
+
+      // Petite pause avant l'arrêt du rouleau suivant
+      await new Promise(resolve => setTimeout(resolve, 500))
+    }
+
+    // Mise à jour du portefeuille
+    balance.value = result.balance
+    payout.value = result.payout
+    multiplier.value = result.multiplier
+    gameWon.value = result.win
+
+    gameMessage.value = result.win
+      ? `Félicitations ! Vous gagnez ${result.payout} crédits !`
+      : 'Dommage ! Essayez encore.'
+
+  } catch (error) {
+    gameMessage.value =
+      error.response?.data?.message ||
+      'Impossible de lancer la partie. Réessayez.'
+
+  } finally {
+    // Nettoyage des animations
+    reelTimers.forEach(timer => clearInterval(timer))
+    spinning.value = false
+  }
+}
+
+onMounted(() => {
+  loadWallet()
+})
 
 const games = {
   1: {
@@ -147,6 +257,127 @@ const game = computed(() => games[route.params.id] ?? null)
           </div>
         </div>
 
+        <!-- Lucky Slots -->
+        <section
+          v-if="route.params.id === '1' && authStore.isAuthenticated"
+          class="mt-10 rounded-3xl border border-[#D4AF62]/30 bg-gradient-to-b from-[#1C1710] to-[#080706] p-6 sm:p-10"
+        >
+          <div class="text-center">
+            <p class="text-xs font-bold uppercase tracking-[0.3em] text-[#D4AF62]">
+              Royal Casino
+            </p>
+
+            <h2 class="mt-3 text-3xl font-black text-[#F2D99B]">
+              Lucky Slots
+            </h2>
+
+            <p class="mt-2 text-sm text-gray-400">
+              Alignez trois symboles identiques pour gagner !
+            </p>
+          </div>
+
+          <!-- Solde -->
+          <div class="mx-auto mt-8 max-w-sm rounded-xl border border-[#D4AF62]/30 bg-black/50 p-5 text-center">
+            <p class="text-xs uppercase tracking-widest text-gray-400">
+              Votre solde virtuel
+            </p>
+
+            <p class="mt-2 text-3xl font-black text-[#F2D99B]">
+              {{ Number(balance).toLocaleString('fr-FR', {
+                minimumFractionDigits: 2
+              }) }} {{ currency }}
+            </p>
+          </div>
+
+          <!-- Rouleaux -->
+          <div class="mx-auto mt-10 flex max-w-xl justify-center gap-3 sm:gap-6">
+            <div
+              v-for="(symbol, index) in symbols"
+              :key="index"
+              class="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-[#D4AF62]/60 bg-black text-4xl shadow-[0_0_25px_rgba(212,175,98,0.15)] sm:h-32 sm:w-32 sm:text-6xl"
+              :class="{
+                'reel-spinning': spinning,
+                'reel-won': gameWon && !spinning
+              }"
+            >
+              {{ symbol }}
+            </div>
+          </div>
+          
+          <!-- Message de résultat -->
+          <div
+            v-if="gameMessage"
+            class="mt-8 text-center"
+            :class="gameWon ? 'text-[#F2D99B]' : 'text-gray-300'"
+          >
+            <div v-if="gameWon" class="victory-panel relative overflow-hidden rounded-2xl border border-[#D4AF62]/70 bg-gradient-to-b from-[#3A2B0D] via-[#1C1710] to-black p-6 sm:p-8">
+
+              <div class="victory-stars">✨ ✦ ✨ ✦ ✨</div>
+
+              <p class="jackpot-title text-3xl font-black tracking-widest sm:text-5xl">
+                JACKPOT !
+              </p>
+
+              <p class="mt-4 text-lg font-semibold">
+                FÉLICITATIONS !
+              </p>
+
+              <p class="mt-3 text-sm text-[#E8D29A]">
+                Vous remportez
+              </p>
+
+              <p class="victory-amount mt-2 text-3xl font-black sm:text-4xl">
+                +{{ Number(payout).toLocaleString('fr-FR') }}
+                {{ currency }}
+              </p>
+
+              <div class="mt-4 inline-block rounded-full border border-[#D4AF62]/50 bg-black/40 px-5 py-2 text-sm font-bold">
+                Multiplicateur : x{{ multiplier }}
+              </div>
+            </div>
+
+            <p v-else class="text-lg font-bold">
+              {{ gameMessage }}
+            </p>
+          </div>
+
+          <!-- Mise -->
+          <div class="mt-10 text-center">
+            <p class="mb-4 text-sm font-bold text-gray-300">
+              Choisissez votre mise
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button
+                v-for="bet in [10, 20, 50, 100]"
+                :key="bet"
+                type="button"
+                :disabled="spinning"
+                @click="selectedBet = bet"
+                class="rounded-lg border px-6 py-3 font-bold transition"
+                :class="selectedBet === bet
+                  ? 'border-[#F2D99B] bg-[#D4AF62] text-black'
+                  : 'border-[#D4AF62]/30 bg-black text-[#F2D99B] hover:bg-[#D4AF62]/10'"
+              >
+                {{ bet }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Bouton -->
+          <div class="mt-8 text-center">
+            <button
+              type="button"
+              :disabled="spinning"
+              @click="playLuckySlots"
+              class="rounded-xl bg-gradient-to-r from-[#B88A35] to-[#F2D99B] px-12 py-4 text-lg font-black text-black shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ spinning ? 'PARTIE EN COURS...' : '🎰 LANCER LA PARTIE' }}
+            </button>
+          </div>
+
+        </section>
+
         <!-- Informations -->
         <section class="mt-10">
           <h2 class="text-2xl font-bold">
@@ -241,3 +472,105 @@ const game = computed(() => games[route.params.id] ?? null)
 
   <Footer />
 </template>
+
+<style scoped>
+.reel-spinning {
+  animation: reelSpin 0.12s infinite;
+  box-shadow: 0 0 30px rgba(212, 175, 98, 0.55);
+  border-color: #F2D99B;
+}
+
+@keyframes reelSpin {
+  0% {
+    transform: translateY(-4px) rotateX(5deg);
+  }
+
+  50% {
+    transform: translateY(4px) rotateX(-5deg);
+  }
+
+  100% {
+    transform: translateY(-4px) rotateX(5deg);
+  }
+}
+
+.reel-won {
+  border-color: #F2D99B;
+  box-shadow:
+    0 0 15px rgba(242, 217, 155, 0.8),
+    0 0 35px rgba(212, 175, 98, 0.7),
+    inset 0 0 20px rgba(242, 217, 155, 0.2);
+  animation: victoryGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes victoryGlow {
+  from {
+    box-shadow: 0 0 15px rgba(242, 217, 155, 0.5);
+    transform: scale(1);
+  }
+
+  to {
+    box-shadow: 0 0 40px rgba(242, 217, 155, 1);
+    transform: scale(1.05);
+  }
+}
+
+
+.victory-panel {
+  animation: victoryAppear 0.7s ease-out both;
+  box-shadow: 0 0 25px rgba(212, 175, 98, 0.25);
+}
+
+.jackpot-title {
+  color: #F2D99B;
+  text-shadow:
+    0 0 10px rgba(242, 217, 155, 0.9),
+    0 0 25px rgba(212, 175, 98, 0.8);
+  animation: jackpotPulse 1.2s ease-in-out infinite alternate;
+}
+
+.victory-amount {
+  color: #F2D99B;
+  text-shadow: 0 0 18px rgba(242, 217, 155, 0.8);
+  animation: amountAppear 0.8s ease-out both;
+}
+
+.victory-stars {
+  margin-bottom: 12px;
+  font-size: 25px;
+  animation: starsGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes victoryAppear {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jackpotPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@keyframes amountAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes starsGlow {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+</style>

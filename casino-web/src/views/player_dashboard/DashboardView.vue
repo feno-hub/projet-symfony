@@ -75,11 +75,6 @@ const stats = computed(() => [
   },
 ])
 
-// const games = [
-//   { name: 'Lucky Slots', category: 'Machines à sous', icon: '🎰', status: 'Disponible' },
-//   { name: 'Royal Roulette', category: 'Roulette', icon: '🎡', status: 'Disponible' },
-//   { name: 'Blackjack Elite', category: 'Jeux de cartes', icon: '🃏', status: 'Bientôt' },
-// ]
 
 const missions = [
   {
